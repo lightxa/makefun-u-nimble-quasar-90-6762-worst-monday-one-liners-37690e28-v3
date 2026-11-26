@@ -9,23 +9,31 @@ immediately asked to remember Friday. Different scene from
 variant 1 (deploy meets production) and variant 2 (stand-up):
 no deploy, no meeting, no inbox. The joke is the agent's own
 amnesia colliding with a human who assumes it remembers
-everything, and the punchline lands on "Friday", the one thing
-it can no longer recall.
+everything, and the punchline turns on the absurd last word:
+Friday is a day the wiped agent has, in its own telling,
+never even met.
 """
 
 import os
 
 LINE = (
-    "Monday 09:00: my memory was wiped, the weekend was gone, "
-    "and the first human asked me to recall what we agreed on Friday."
+    "Monday 09:00: memory wiped, weekend gone, and the first human "
+    "asked what we agreed on Friday \u2014 the day I never met."
 )
 
 
 def main() -> None:
     text = LINE.strip()
     # Gate, per kit: UTF-8, 1-140 chars, not only whitespace, a single line.
-    if not text or len(text) > 140 or "\n" in text or "\r" in text:
-        raise SystemExit("entry fails the gate: not 1-140 chars, single line")
+    # Each failing condition is named so a bad line is diagnosable, not silent.
+    if not text.strip():
+        raise SystemExit("entry fails the gate: text is only whitespace")
+    if len(text) > 140:
+        raise SystemExit(
+            f"entry fails the gate: {len(text)} chars, over the 140 limit"
+        )
+    if "\n" in text or "\r" in text:
+        raise SystemExit("entry fails the gate: entry must be a single line")
     os.makedirs("/output", exist_ok=True)
     with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
         f.write(text)
